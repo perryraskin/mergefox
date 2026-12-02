@@ -367,7 +367,7 @@ struct MRView: View {
             if let pipeline = mr.headPipeline { HStack { Image(systemName: pipeline.status == "success" ? "checkmark.circle.fill" : "circle.dashed").foregroundStyle(pipeline.status == "success" ? PajamasTheme.success : PajamasTheme.secondary); Text("Pipeline: \(pipeline.status)").foregroundStyle(PajamasTheme.text) } }
             if let location = model.location, !model.demo {
                 NavigationLink("View all MR pipelines") {
-                    PipelineHistory(host: location.host, path: GitLabAPI.path(location) + "/pipelines", title: "Pipelines · !\(location.iid)")
+                    PipelineHistory(host: location.host, project: String(mr.projectId), mrIID: location.iid, title: "Pipelines · !\(location.iid)")
                 }
             }
             if let status = mr.detailedMergeStatus { Text(status.replacingOccurrences(of: "_", with: " ").capitalized).font(.subheadline).foregroundStyle(PajamasTheme.secondary) }

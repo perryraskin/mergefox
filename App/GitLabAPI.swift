@@ -67,7 +67,7 @@ actor GitLabAPI {
             switch http.statusCode {
             case 401: text = "Your session or token has expired. Sign in again."
             case 403: text = "GitLab denied this action. Check your permissions, token scope, or approval reauthentication settings."
-            case 404: text = "This merge request wasn’t found, or your account doesn’t have access."
+            case 404: text = "This GitLab resource is unavailable or your account doesn’t have access."
             case 408: text = "GitLab took too long to respond. Try again shortly."
             case 409: text = "The merge request changed since you loaded it. Refresh and review the latest diff before approving."
             case 422, 400: text = "GitLab couldn’t apply this change. Check the branch, labels, and project rules."
@@ -89,6 +89,19 @@ actor GitLabAPI {
         return (items, next.map { !$0.isEmpty } ?? (items.count == 5))
     }
     private func requestResult<T: Decodable>(_ type: T.Type, host: URL, path: String, query: [String: String] = [:], method: String = "GET", body: [String: Any]? = nil, anonymous: Bool = false) async throws -> (T, HTTPURLResponse) {
+        let (data, http) = try await responseData(host: host, path: path, query: query, method: method, body: body, anonymous: anonymous)
+        if T.self == EmptyResponse.self { return (EmptyResponse() as! T, http) }
+        return (try JSONDecoder.gitlab.decode(type, from: data), http)
+    }
+
+    func jobTrace(host: URL, project: String, jobID: Int) async throws -> String {
+        let (data, _) = try await responseData(host: host, path: "projects/\(project)/jobs/\(jobID)/trace", accept: "text/plain")
+        return String(decoding: data, as: UTF8.self)
+            .replacingOccurrences(of: #"\x1B\[[0-9;]*[A-Za-z]"#, with: "", options: .regularExpression)
+    }
+
+    private func responseData(host: URL, path: String, query: [String: String] = [:], method: String = "GET",
+                              body: [String: Any]? = nil, anonymous: Bool = false, accept: String = "application/json") async throws -> (Data, HTTPURLResponse) {
         let requestGeneration = generation
         if !anonymous { try await ensureFresh() }
         guard requestGeneration == generation else { throw CancellationError() }
@@ -99,7 +112,7 @@ actor GitLabAPI {
         components.queryItems = query.sorted(by: { $0.key < $1.key }).map { URLQueryItem(name: $0.key, value: $0.value) }
         guard let url = components.url else { throw AppError.message("Invalid GitLab API URL.") }
         var request = URLRequest(url: url); request.httpMethod = method
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(accept, forHTTPHeaderField: "Accept")
         if let account {
             request.setValue(account.isOAuth ? "Bearer \(account.accessToken)" : account.accessToken,
                              forHTTPHeaderField: account.isOAuth ? "Authorization" : "PRIVATE-TOKEN")
@@ -109,8 +122,7 @@ actor GitLabAPI {
         try Self.check(response)
         guard requestGeneration == generation else { throw CancellationError() }
         let http = response as! HTTPURLResponse // check() validated the response type.
-        if T.self == EmptyResponse.self { return (EmptyResponse() as! T, http) }
-        return (try JSONDecoder.gitlab.decode(type, from: data), http)
+        return (data, http)
     }
     func paginated<T: Decodable>(_ type: T.Type, host: URL, path: String, query: [String: String] = [:], anonymous: Bool = false) async throws -> [T] {
         var output: [T] = []

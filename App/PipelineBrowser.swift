@@ -7,8 +7,9 @@ private struct PipelineNamespace: Decodable, Identifiable {
     var name: String { pathWithNamespace ?? fullPath ?? "#\(id)" }
 }
 
-private struct PipelineRun: Decodable, Identifiable {
+struct PipelineRun: Decodable, Identifiable, Hashable {
     let id: Int
+    let projectId: Int?
     let status: String
     let ref: String?
     let sha: String?
@@ -38,7 +39,7 @@ struct PipelineBrowser: View {
                             GroupProjectRuns(host: host, project: project)
                         }.navigationTitle(item.name)
                     } else {
-                        PipelineHistory(host: host, path: "projects/\(item.id)/pipelines", title: item.name)
+                        PipelineHistory(host: host, project: String(item.id), title: item.name)
                     }
                 } label: {
                     Label(item.name, systemImage: groups ? "person.3" : "folder")
@@ -59,9 +60,9 @@ private struct GroupProjectRuns: View {
     private var path: String { "projects/\(project.id)/pipelines" }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        Section {
             NavigationLink {
-                PipelineHistory(host: host, path: path, title: project.name)
+                PipelineHistory(host: host, project: String(project.id), title: project.name)
             } label: {
                 Text(project.name).font(.headline)
             }
@@ -69,7 +70,7 @@ private struct GroupProjectRuns: View {
                 Text(error).font(.caption)
             } else if let runs {
                 if runs.isEmpty { Text("No pipelines").foregroundStyle(.secondary) }
-                ForEach(runs) { run in PipelineRunRow(run: run) }
+                ForEach(runs) { run in PipelineRunRow(host: host, project: String(project.id), run: run) }
             } else {
                 ProgressView()
             }
@@ -89,17 +90,58 @@ private struct GroupProjectRuns: View {
 
 struct PipelineHistory: View {
     let host: URL
-    let path: String
+    let project: String
+    var mrIID: Int?
     let title: String
+    @EnvironmentObject var model: AppModel
+    @State private var showingRun = false
+    @State private var ref = ""
+    @State private var starting = false
+    @State private var error: String?
+    @State private var refresh = UUID()
+    @State private var created: PipelineRun?
 
     var body: some View {
+        let path = "projects/\(project)" + (mrIID.map { "/merge_requests/\($0)" } ?? "") + "/pipelines"
         PipelinePage(host: host, path: path, section: "Pipelines") { (run: PipelineRun) in
-            PipelineRunRow(run: run)
-        }.navigationTitle(title)
+            PipelineRunRow(host: host, project: project, run: run)
+        }.id(refresh)
+        .navigationTitle(title)
+        .toolbar {
+            if model.account?.host == host {
+                Button("Run pipeline") { showingRun = true }.disabled(starting)
+            }
+        }
+        .alert("Run pipeline", isPresented: $showingRun) {
+            if mrIID == nil {
+                TextField("Branch or tag", text: $ref).textInputAutocapitalization(.never).autocorrectionDisabled()
+            }
+            Button("Cancel", role: .cancel) {}
+            Button("Run") { Task { await start() } }
+                .disabled(mrIID == nil && ref.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        } message: { Text(mrIID == nil ? "Enter the branch or tag to run in \(title)." : "Start a new pipeline for this merge request?") }
+        .alert("Pipeline could not start", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button("OK") { error = nil }
+        } message: { Text(error ?? "") }
+        .navigationDestination(item: $created) { run in
+            PipelineDetail(host: host, project: run.projectId.map(String.init) ?? project, initial: run)
+        }
+    }
+
+    @MainActor private func start() async {
+        guard !starting, model.account?.host == host else { return }
+        starting = true
+        defer { starting = false }
+        do {
+            created = try await model.api.startPipeline(host: host, project: project, mrIID: mrIID, ref: ref)
+            refresh = UUID()
+        } catch { self.error = error.localizedDescription }
     }
 }
 
 private struct PipelineRunRow: View {
+    let host: URL
+    let project: String
     let run: PipelineRun
     var body: some View {
         let details = VStack(alignment: .leading, spacing: 4) {
@@ -111,13 +153,10 @@ private struct PipelineRunRow: View {
             Text([run.ref, run.sha.map { String($0.prefix(8)) }].compactMap { $0 }.joined(separator: " · "))
                 .font(.caption).foregroundStyle(PajamasTheme.secondary)
         }
-        if let url = run.webUrl, url.scheme == "https" {
-            Link(destination: url) {
-                HStack { details; Spacer(); Image(systemName: "arrow.up.right").font(.caption) }
-            }.buttonStyle(.borderless)
-        } else {
-            details
-        }
+        NavigationLink {
+            PipelineDetail(host: host, project: run.projectId.map(String.init) ?? project, initial: run)
+        } label: { details }
+
     }
 }
 
