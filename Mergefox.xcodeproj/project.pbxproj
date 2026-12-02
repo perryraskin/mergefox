@@ -35,6 +35,7 @@
 		7921122C02E3BB4C2A0137EA /* EdgeDiffView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5923AF5ED71B8CB2D941CF6 /* EdgeDiffView.swift */; };
 		7B152E9B31FA88BA7213E7AC /* ReleaseMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6AAB86FE84F315683C93F7 /* ReleaseMetrics.swift */; };
 		80A8C72EBC8F58EB9C17012B /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3FF5ABAFC6CEC4E53E5CBFA /* Models.swift */; };
+		88554A69CBAE05876A5472C6 /* PipelineBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E498B5E266248B7ACE5A280 /* PipelineBrowser.swift */; };
 		88F652D24C19FC3744F133EF /* InboxFiltersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8798FA09C5AE00DF7B1037B5 /* InboxFiltersView.swift */; };
 		8D88B96AC9B491F1814B5CE5 /* MergefoxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CF3EFA3391505E44A5398E6 /* MergefoxTests.swift */; };
 		8F89324A52D76ED5C95FEFFC /* MRInboxFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 691A65F35E823E722A9E1D7A /* MRInboxFilters.swift */; };
@@ -49,6 +50,7 @@
 		AEB2BFADA8721D665F99FA98 /* PajamasTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6752F81161DE08DA4674CA45 /* PajamasTheme.swift */; };
 		AF633352AD57C3FA4B593AD0 /* MentionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4D6B87B994C96E63CD65F3B /* MentionTests.swift */; };
 		B139BAC03DD4CAF671BF4437 /* RichMarkdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 888CBE974D3E9637585AEA0F /* RichMarkdown.swift */; };
+		B9A20235ABD83D3B69A7A907 /* PipelineBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E498B5E266248B7ACE5A280 /* PipelineBrowser.swift */; };
 		C50A70D5386727D7C5A2D6DF /* ReleaseDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9DDD6B2B12B55B81D2469E3 /* ReleaseDashboardView.swift */; };
 		C691E27FFB016D903706773F /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3FF5ABAFC6CEC4E53E5CBFA /* Models.swift */; };
 		C97B0002FCBD04388101790E /* BackSwipePriority.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72BB4292E89859AFA7BB3E81 /* BackSwipePriority.swift */; };
@@ -105,6 +107,7 @@
 		14C914FCD401E5CC4F1CE60D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		1573D8713A5673805D94089C /* HomePageControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomePageControls.swift; sourceTree = "<group>"; };
 		15CF4BA89FBA649261F3BD03 /* Mergefox.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Mergefox.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1E498B5E266248B7ACE5A280 /* PipelineBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipelineBrowser.swift; sourceTree = "<group>"; };
 		20E07D43D823630A9403D511 /* OAuth.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = OAuth.xcconfig; sourceTree = "<group>"; };
 		21CCAE38D6D811DAE7BA8934 /* ReleaseMetricsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseMetricsTests.swift; sourceTree = "<group>"; };
 		24EF0CC06241CED77ABA204E /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
@@ -238,6 +241,7 @@
 				691A65F35E823E722A9E1D7A /* MRInboxFilters.swift */,
 				6479169BB92D2E4A197A7C08 /* OAuth.swift */,
 				6752F81161DE08DA4674CA45 /* PajamasTheme.swift */,
+				1E498B5E266248B7ACE5A280 /* PipelineBrowser.swift */,
 				E584D643FDEEFD57741CD1CD /* RecentlyMergedFeed.swift */,
 				0EA4D0861DDF9B7FA6A90500 /* ReleaseDashboardModel.swift */,
 				B9DDD6B2B12B55B81D2469E3 /* ReleaseDashboardView.swift */,
@@ -413,6 +417,7 @@
 				C691E27FFB016D903706773F /* Models.swift in Sources */,
 				9EAA86679BF04CECF72BE86B /* OAuth.swift in Sources */,
 				E775B78360B75B55FA2750AC /* PajamasTheme.swift in Sources */,
+				B9A20235ABD83D3B69A7A907 /* PipelineBrowser.swift in Sources */,
 				649086599E9FBF168C470246 /* RecentlyMergedFeed.swift in Sources */,
 				DCBC4E59BD0AA66D20866723 /* ReleaseDashboardModel.swift in Sources */,
 				C50A70D5386727D7C5A2D6DF /* ReleaseDashboardView.swift in Sources */,
@@ -450,6 +455,7 @@
 				80A8C72EBC8F58EB9C17012B /* Models.swift in Sources */,
 				76D5700202BFFE0AD62C1F88 /* OAuth.swift in Sources */,
 				AEB2BFADA8721D665F99FA98 /* PajamasTheme.swift in Sources */,
+				88554A69CBAE05876A5472C6 /* PipelineBrowser.swift in Sources */,
 				1E94F57E2C86D65671F49953 /* RecentlyMergedFeed.swift in Sources */,
 				5CBED9F585437E0D14147496 /* ReleaseDashboardModel.swift in Sources */,
 				600E390C8488C8ED6EE93505 /* ReleaseDashboardView.swift in Sources */,

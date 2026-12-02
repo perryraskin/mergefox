@@ -67,6 +67,17 @@ struct HomeView: View {
                         Button("Explore the demo") { model.loadDemo() }.buttonStyle(PajamasDefaultButtonStyle())
                     }.card()
                 } else {
+                    if let host = model.account?.host {
+                        NavigationLink {
+                            PipelineBrowser(host: host)
+                        } label: {
+                            HStack {
+                                Label("Pipelines", systemImage: "point.3.connected.trianglepath.dotted").font(.headline)
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.caption)
+                            }.card()
+                        }
+                    }
                     ReleaseDashboardView()
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
@@ -354,6 +365,11 @@ struct MRView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Checks & approvals").font(.headline)
             if let pipeline = mr.headPipeline { HStack { Image(systemName: pipeline.status == "success" ? "checkmark.circle.fill" : "circle.dashed").foregroundStyle(pipeline.status == "success" ? PajamasTheme.success : PajamasTheme.secondary); Text("Pipeline: \(pipeline.status)").foregroundStyle(PajamasTheme.text) } }
+            if let location = model.location, !model.demo {
+                NavigationLink("View all MR pipelines") {
+                    PipelineHistory(host: location.host, path: GitLabAPI.path(location) + "/pipelines", title: "Pipelines · !\(location.iid)")
+                }
+            }
             if let status = mr.detailedMergeStatus { Text(status.replacingOccurrences(of: "_", with: " ").capitalized).font(.subheadline).foregroundStyle(PajamasTheme.secondary) }
             if let approval = model.approval {
                 Text("\(approval.approvedBy.count) approval\(approval.approvedBy.count == 1 ? "" : "s")")
