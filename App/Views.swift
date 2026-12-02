@@ -366,9 +366,16 @@ struct MRView: View {
             Text("Checks & approvals").font(.headline)
             if let pipeline = mr.headPipeline { HStack { Image(systemName: pipeline.status == "success" ? "checkmark.circle.fill" : "circle.dashed").foregroundStyle(pipeline.status == "success" ? PajamasTheme.success : PajamasTheme.secondary); Text("Pipeline: \(pipeline.status)").foregroundStyle(PajamasTheme.text) } }
             if let location = model.location, !model.demo {
-                NavigationLink("View all MR pipelines") {
+                NavigationLink {
                     PipelineHistory(host: location.host, project: String(mr.projectId), mrIID: location.iid, title: "Pipelines · !\(location.iid)")
+                } label: {
+                    HStack {
+                        Text("View all MR pipelines")
+                        Spacer()
+                        Image(systemName: "chevron.forward").accessibilityHidden(true)
+                    }
                 }
+                .buttonStyle(PajamasPrimaryButtonStyle())
             }
             if let status = mr.detailedMergeStatus { Text(status.replacingOccurrences(of: "_", with: " ").capitalized).font(.subheadline).foregroundStyle(PajamasTheme.secondary) }
             if let approval = model.approval {
