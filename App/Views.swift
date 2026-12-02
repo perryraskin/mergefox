@@ -256,6 +256,7 @@ struct MRView: View {
     @State private var tab = "overview"
     @State private var editing = false
     @State private var confirmingApproval = false
+    @State private var focusedComposer: UUID?
     var body: some View {
         VStack(spacing: 0) {
             if model.demo {
@@ -265,14 +266,27 @@ struct MRView: View {
                 }.font(.caption.weight(.medium)).frame(maxWidth: .infinity).padding(10).background(PajamasTheme.inset)
             }
             if let mr = model.mr {
-                PajamasTabs(selection: $tab, options: [("Overview", "overview"), ("Changes", "changes"), ("Discussion", "discussion")]).padding(.horizontal, 16).padding(.vertical, 8)
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        if tab == "overview" { overview(mr) }
-                        else if tab == "changes" { changes }
-                        else { discussion }
-                    }.padding(.horizontal, tab == "changes" ? 0 : 16).padding(.vertical, tab == "changes" ? 0 : 16)
-                }.refreshable { if let loc = model.location, !model.demo { await model.load(loc) } }
+                PajamasTabs(selection: $tab, options: [("Overview", "overview"), ("Changes", "changes"), ("Commits", "commits"), ("Discussion", "discussion")]).padding(.horizontal, 16).padding(.vertical, 8)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            if tab == "overview" { overview(mr) }
+                            else if tab == "changes" { changes }
+                            else if tab == "commits" { commits }
+                            else { discussion }
+                        }.padding(.horizontal, tab == "changes" ? 0 : 16).padding(.vertical, tab == "changes" ? 0 : 16)
+                    }.refreshable { if let loc = model.location, !model.demo { await model.load(loc) } }
+                    .onPreferenceChange(FocusedComposerKey.self) { id in
+                        focusedComposer = id
+                        if let id { withAnimation { proxy.scrollTo(id, anchor: .bottom) } }
+                    }
+                    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidChangeFrameNotification)) { _ in
+                        if let id = focusedComposer {
+                            withAnimation { proxy.scrollTo(id, anchor: .bottom) }
+                        }
+                    }
+                }
+
                 if model.loading { ProgressView("Loading MR content…").font(.caption).padding(8) }
                 HStack(spacing: 12) {
                     if let url = URL(string: mr.webUrl) { ShareLink(item: url) { Image(systemName: "square.and.arrow.up").foregroundStyle(PajamasTheme.accent) }.accessibilityLabel("Share MR URL") }
@@ -358,6 +372,37 @@ struct MRView: View {
             if model.diffs.count >= 1000 { Text("Showing up to 1,000 files. Open GitLab for the complete diff.").font(.caption).foregroundStyle(PajamasTheme.secondary) }
             if model.diffs.isEmpty && !model.loading { Text("No diff content available. GitLab may still be preparing the changes.").foregroundStyle(PajamasTheme.secondary) }
             LazyVStack(spacing: 0) { ForEach(model.diffs) { file in DiffCard(file: file) } }
+        }
+    }
+    var commits: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("\(model.commits.count) commits").font(.headline)
+            if let warning = model.commitsWarning {
+                Text(warning).foregroundStyle(PajamasTheme.secondary)
+                Button("Try again") { if let loc = model.location { Task { await model.load(loc) } } }
+                    .buttonStyle(PajamasDefaultButtonStyle())
+            } else if model.commits.isEmpty && !model.loading {
+                Text("No commits in this merge request.").foregroundStyle(PajamasTheme.secondary)
+            }
+            if model.commits.count >= 1000 {
+                Text("Showing up to 1,000 commits. Open GitLab for the full history.").font(.caption).foregroundStyle(PajamasTheme.secondary)
+            }
+            LazyVStack(spacing: 12) {
+                ForEach(model.commits) { commit in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(commit.message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? commit.title : commit.message)
+                            .font(.subheadline).textSelection(.enabled)
+                        Text(commit.authorName).font(.caption).foregroundStyle(PajamasTheme.secondary)
+                        HStack {
+                            Text(commit.shortId).font(.caption.monospaced()).foregroundStyle(PajamasTheme.accent).textSelection(.enabled)
+                            Spacer()
+                            if let date = commit.authoredAt {
+                                Text(date, style: .relative).font(.caption).foregroundStyle(PajamasTheme.secondary)
+                            }
+                        }
+                    }.frame(maxWidth: .infinity, alignment: .leading).card()
+                }
+            }
         }
     }
     var discussion: some View {

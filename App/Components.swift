@@ -155,16 +155,60 @@ struct DiscussionCard: View {
         return d.formatted(.relative(presentation: .numeric))
     }
 }
+struct FocusedComposerKey: PreferenceKey {
+    static var defaultValue: UUID? = nil
+    static func reduce(value: inout UUID?, nextValue: () -> UUID?) {
+        if let next = nextValue() { value = next }
+    }
+}
+
 struct CommentComposer: View {
     @EnvironmentObject var model: AppModel
     var discussionID: String? = nil
     var onSent: () -> Void = {}
     @State private var bodyText = ""
     @State private var sending = false
+    @State private var composerID = UUID()
+    @State private var editorFocused = false
+    @State private var mentionSelection = NSRange(location: 0, length: 0)
+    @State private var suggestions: [MentionTarget] = []
+    @State private var mentionLoading = false
+    @State private var mentionError = false
+    private var mentionToken: MentionToken? { MentionToken.at(bodyText, selection: mentionSelection) }
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(discussionID == nil ? "Add a comment" : "Reply to thread").font(.headline)
-            TextEditor(text: $bodyText).frame(minHeight: 100).padding(6).background(PajamasTheme.inset, in: RoundedRectangle(cornerRadius: 10)).accessibilityLabel(discussionID == nil ? "Comment text" : "Reply text")
+            MentionTextEditor(text: $bodyText, selection: $mentionSelection, label: discussionID == nil ? "Comment text" : "Reply text", onFocusChanged: { editorFocused = $0 }).id(composerID).frame(height: 110).padding(6).background(PajamasTheme.inset, in: RoundedRectangle(cornerRadius: 10)).accessibilityLabel(discussionID == nil ? "Comment text" : "Reply text")
+            if let token = mentionToken {
+                VStack(alignment: .leading, spacing: 6) {
+                    if mentionLoading { ProgressView("Finding mentions…") }
+                    else if suggestions.isEmpty {
+                        Text(mentionError ? "Couldn’t load mentions. Keep typing to retry." : "No matching mention targets.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            ForEach(suggestions, id: \.key) { target in
+                                Button {
+                                    guard mentionToken == token else { return }
+                                    let insertion = "@\(target.handle) "
+                                    bodyText = (bodyText as NSString).replacingCharacters(in: token.range, with: insertion)
+                                    mentionSelection = NSRange(location: token.range.location + (insertion as NSString).length, length: 0)
+                                } label: {
+                                    HStack {
+                                        VStack(alignment: .leading) {
+                                            Text(target.name).font(.subheadline)
+                                            Text("@\(target.handle)").font(.caption).foregroundStyle(.secondary)
+                                        }
+                                        Spacer()
+                                        Text(target.kind).font(.caption2).foregroundStyle(.secondary)
+                                    }.padding(8).contentShape(Rectangle())
+                                }.buttonStyle(.plain)
+                            }
+                        }
+                    }.frame(maxHeight: suggestions.isEmpty ? 0 : 160)
+                }.background(PajamasTheme.inset, in: RoundedRectangle(cornerRadius: 10))
+            }
             Button {
                 sending = true
                 Task {
@@ -175,6 +219,21 @@ struct CommentComposer: View {
             } label: { Label(sending ? "Sending…" : "Send", systemImage: "paperplane.fill") }
                 .buttonStyle(PajamasPrimaryButtonStyle()).disabled(sending || model.mutating || model.loading || !model.canWrite || bodyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }.card()
+        .preference(key: FocusedComposerKey.self, value: editorFocused ? composerID : nil)
+        .task(id: MentionSearchContext(location: model.location, token: mentionToken)) {
+            suggestions = []; mentionError = false; mentionLoading = false
+            guard let token = mentionToken, let location = model.location else { return }
+            mentionLoading = true
+            do {
+                try await Task.sleep(for: .milliseconds(220))
+                let values = try await model.api.mentionTargets(location: location, query: token.query)
+                try Task.checkCancellation()
+                suggestions = values; mentionLoading = false
+            } catch {
+                guard !Task.isCancelled else { return }
+                mentionLoading = false; mentionError = true
+            }
+        }
     }
 }
 struct EditMRView: View {

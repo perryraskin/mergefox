@@ -12,9 +12,9 @@ actor GitLabAPI {
     private var refreshTask: Task<Credential, Error>?
     private let session: URLSession
     private let redirectDelegate = NoRedirectDelegate()
-    init(credential: Credential? = nil) {
+    init(credential: Credential? = nil, configuration: URLSessionConfiguration? = nil) {
         self.credential = credential
-        let config = URLSessionConfiguration.ephemeral
+        let config = configuration ?? URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 60
         self.session = URLSession(configuration: config, delegate: redirectDelegate, delegateQueue: nil)

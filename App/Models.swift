@@ -136,3 +136,18 @@ extension URL {
         var origin = c; origin.path = ""; return origin.url ?? url
     }
 }
+
+struct MRCommit: Codable, Identifiable {
+    let id: String
+    let shortId: String
+    let title: String
+    let message: String
+    let authorName: String
+    let authoredDate: String
+
+    var authoredAt: Date? {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.date(from: authoredDate) ?? ISO8601DateFormatter().date(from: authoredDate)
+    }
+}

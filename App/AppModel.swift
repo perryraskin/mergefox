@@ -25,6 +25,8 @@ import SwiftUI
     @Published var mr: MergeRequest?
     @Published var diffs: [FileDiff] = []
     @Published var discussions: [Discussion] = []
+    @Published var commits: [MRCommit] = []
+    @Published var commitsWarning: String?
     @Published var approval: ApprovalState?
     @Published var error: String?
     @Published var loading = false
@@ -94,13 +96,13 @@ import SwiftUI
         mergedAuthored = MRFeedBuffer(); mergedReviewed = MRFeedBuffer(); mergedPage = 1
         inboxPage = 1; inboxHasNext = false
         resetReleaseDashboard()
-        inbox = []; mr = nil; diffs = []; discussions = []; approval = nil
+        inbox = []; mr = nil; diffs = []; discussions = []; commits = []; commitsWarning = nil; approval = nil
         if let loc = location, loc.host == value.host { await load(loc) }
         else { location = nil; await loadHome() }
     }
     func signOut() async {
         loadGeneration = UUID(); CredentialVault.clear(); await api.setCredential(nil)
-        account = nil; user = nil; inbox = []; location = nil; mr = nil; diffs = []; discussions = []; approval = nil; demo = false
+        account = nil; user = nil; inbox = []; location = nil; mr = nil; diffs = []; discussions = []; commits = []; commitsWarning = nil; approval = nil; demo = false
         mergedGeneration = UUID(); recentlyMerged = []; mergedError = nil; loadingMerged = false
         mergedAuthored = MRFeedBuffer(); mergedReviewed = MRFeedBuffer(); mergedPage = 1
         inboxPage = 1; inboxHasNext = false
@@ -158,7 +160,7 @@ import SwiftUI
         // Invalidate in-flight MR responses so a completed back gesture cannot
         // repopulate the detail after the native navigation stack returns Home.
         loadGeneration = UUID()
-        location = nil; mr = nil; diffs = []; discussions = []; approval = nil
+        location = nil; mr = nil; diffs = []; discussions = []; commits = []; commitsWarning = nil; approval = nil
         loading = false; demo = false; approvalWarning = nil; discussionWarning = nil
         Task { await loadHome() }
     }
@@ -175,7 +177,7 @@ import SwiftUI
     }
     func load(_ loc: MRLocation) async {
         loadGeneration = UUID(); let generation = loadGeneration
-        loading = true; location = loc; mr = nil; diffs = []; discussions = []; approval = nil; approvalWarning = nil; discussionWarning = nil; demo = false
+        loading = true; location = loc; mr = nil; diffs = []; discussions = []; commits = []; commitsWarning = nil; approval = nil; approvalWarning = nil; discussionWarning = nil; demo = false
         defer { if generation == loadGeneration { loading = false } }
         do {
             let base = GitLabAPI.path(loc)
@@ -186,6 +188,7 @@ import SwiftUI
             UserDefaults.standard.set(Array(recent.prefix(15)), forKey: "recentMRs")
             // Request independently so a unavailable approval endpoint doesn't hide the MR.
             async let files = api.paginated(FileDiff.self, host: loc.host, path: base + "/diffs", anonymous: account == nil)
+            async let history = api.paginated(MRCommit.self, host: loc.host, path: base + "/commits", anonymous: account == nil)
             async let threads = api.paginated(Discussion.self, host: loc.host, path: base + "/discussions", anonymous: account == nil)
             do {
                 let f = try await files
@@ -197,6 +200,11 @@ import SwiftUI
                 guard generation == loadGeneration else { return }
                 discussions = d
             } catch { if generation == loadGeneration { discussionWarning = account == nil ? "Sign in to view discussions on this merge request." : error.localizedDescription } }
+            do {
+                let values = try await history
+                guard generation == loadGeneration else { return }
+                commits = values
+            } catch { if generation == loadGeneration { commitsWarning = error.localizedDescription } }
             if account != nil {
                 do {
                     let approvals = try await api.request(ApprovalState.self, host: loc.host, path: base + "/approvals")
@@ -245,6 +253,8 @@ import SwiftUI
         location = try! MRLocation.parse("https://gitlab.com/demo/mobile/-/merge_requests/42")
         mr = MergeRequest(id: 42, iid: 42, projectId: 1, title: "Make sign-in feel effortless", description: "## What changed\nUse the existing GitLab browser session and securely refresh credentials.\n\n- Keep credentials in Keychain\n- Add a personal access token option\n- Handle expired sessions gracefully\n\n```swift\nawait session.refreshIfNeeded()\n```\n\n<h2><a href=\"https://example.com/review?prompt=very-long-encoded-link\">Review summary</a></h2>\n\n<strong>Credentials stay protected.</strong>\n\n<details><summary>Fix with agent</summary>\n\n```text\nCheck token refresh and expired sessions.\n```\n\n</details>\n\n| Check | Result |\n| --- | --- |\n| Refresh | Passed |\n\n```mermaid\nflowchart TD\n    A[Sign in with GitLab] --> B[Save session in Keychain]\n    B --> C{Token expiring?}\n    C -- Yes --> D[Refresh session]\n    C -- No --> E[Open merge request]\n    D --> E\n```", state: "opened", author: p, reviewers: [reviewer], labels: ["iOS", "enhancement", "ready for review"], sourceBranch: "feature/oauth", targetBranch: "main", sha: "sample", webUrl: location!.url.absoluteString, headPipeline: Pipeline(status: "success"), changesCount: "2")
         diffs = [FileDiff(oldPath: "Auth/Session.swift", newPath: "Auth/Session.swift", diff: "@@ -12,5 +12,7 @@\n func signIn() async throws {\n-    let token = try await askForToken()\n-    defaults.set(token, forKey: \"token\")\n+    let session = try await oauth.authorize()\n+    try keychain.save(session)\n+    await refreshIfNeeded()\n     showInbox()\n }"), FileDiff(oldPath: "Sources/Mergefox/Features/Authentication/Views/SignInView.swift", newPath: "Sources/Mergefox/Features/Authentication/Views/SignInView.swift", diff: "@@ -1,3 +1,4 @@\n VStack {\n+    Button(\"Continue with GitLab\", action: signIn)\n     TokenField()\n }")]
+        commitsWarning = nil
+        commits = [MRCommit(id: "5ba7978b1234567890", shortId: "5ba7978b", title: "Refresh sessions before expiry", message: "Refresh sessions before expiry\n\nSave rotated credentials in Keychain.", authorName: "Alex Morgan", authoredDate: "2026-11-02T12:00:00Z")]
         discussions = [Discussion(id: "demo-thread", notes: [Note(id: 1, author: reviewer, body: "Can we refresh the token before it expires?", resolvable: true, resolved: false, position: DiffPosition(newPath: "Auth/Session.swift", newLine: 16)), Note(id: 2, author: p, body: "Yes — refresh starts 90 seconds before expiry, and the rotated token is saved in Keychain.")]), Discussion(id: "demo-note", individualNote: true, notes: [Note(id: 3, author: p, body: "Ready for a first review, @sam. Fixed in 5ba7978b. Thanks!")])]
         approval = ApprovalState(approvedBy: [], approvalsRequired: 1, approvalsLeft: 1); approvalWarning = nil; discussionWarning = nil
     }
