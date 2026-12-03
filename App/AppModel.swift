@@ -206,6 +206,15 @@ import SwiftUI
             if generation == loadGeneration { self.account = await api.currentCredential() }
         } catch { if generation == loadGeneration { self.error = error.localizedDescription } }
     }
+    func merge(_ reviewed: MergeRequest) async {
+        guard canWrite, !loading, !mutating, let loc = location, let current = mr,
+              current.id == reviewed.id, current.readyToMerge, let sha = reviewed.sha,
+              current.sha == sha, current.targetBranch == reviewed.targetBranch else { return }
+        await mutate(loc) {
+            let _: EmptyResponse = try await self.api.request(EmptyResponse.self, host: loc.host,
+                path: GitLabAPI.path(loc) + "/merge", method: "PUT", body: ["sha": sha])
+        }
+    }
     func approve() async {
         guard canWrite, !mutating, let loc = location, let detail = mr, detail.state == "opened" else { return }
         guard let sha = detail.sha, !sha.isEmpty else { error = "The commit is still being prepared. Refresh before approving."; return }

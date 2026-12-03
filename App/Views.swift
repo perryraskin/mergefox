@@ -256,6 +256,8 @@ struct MRView: View {
     @State private var tab = "overview"
     @State private var editing = false
     @State private var confirmingApproval = false
+    @State private var pendingMerge: MergeRequest?
+    private var approvalLabel: String { model.approvedByMe ? "Undo approval" : "Approve" }
     var body: some View {
         VStack(spacing: 0) {
             if model.demo {
@@ -276,8 +278,25 @@ struct MRView: View {
                 if model.loading { ProgressView("Loading MR content…").font(.caption).padding(8) }
                 HStack(spacing: 12) {
                     if let url = URL(string: mr.webUrl) { ShareLink(item: url) { Image(systemName: "square.and.arrow.up").foregroundStyle(PajamasTheme.accent) }.accessibilityLabel("Share MR URL") }
-                    if model.account == nil && !model.demo { Button("Sign in to approve") { model.showSignIn = true }.buttonStyle(PajamasPrimaryButtonStyle()).frame(maxWidth: .infinity) }
-                    else {
+                    if model.account == nil && !model.demo { Button("Sign in to review") { model.showSignIn = true }.buttonStyle(PajamasPrimaryButtonStyle()).frame(maxWidth: .infinity) }
+                    else if model.canWrite && mr.readyToMerge {
+                        Button { confirmingApproval = true } label: {
+                            Image(systemName: model.approvedByMe ? "checkmark.circle.fill" : "checkmark.circle")
+                                .frame(minWidth: 44, minHeight: 44)
+                        }.accessibilityLabel(approvalLabel)
+                        .disabled(model.loading || model.mutating)
+                        Button { pendingMerge = mr } label: {
+                            Text("Merge").frame(maxWidth: .infinity)
+                        }.buttonStyle(PajamasPrimaryButtonStyle()).disabled(model.loading || model.mutating)
+                        .confirmationDialog("Merge this request?", isPresented: Binding(
+                            get: { pendingMerge != nil }, set: { if !$0 { pendingMerge = nil } }
+                        ), titleVisibility: .visible, presenting: pendingMerge) { reviewed in
+                            Button("Merge") { Task { await model.merge(reviewed) } }
+                            Button("Cancel", role: .cancel) {}
+                        } message: { reviewed in
+                            Text("Merge \(reviewed.sourceBranch) into \(reviewed.targetBranch)?")
+                        }
+                    } else {
                         Button { confirmingApproval = true } label: {
                             Label(model.approvedByMe ? "Undo approval" : "Approve", systemImage: model.approvedByMe ? "checkmark.circle.fill" : "checkmark.circle").frame(maxWidth: .infinity)
                         }.buttonStyle(PajamasPrimaryButtonStyle()).disabled(!model.canWrite || model.mutating || model.loading || mr.state != "opened")

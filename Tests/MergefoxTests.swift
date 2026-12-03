@@ -4,6 +4,28 @@ import SwiftUI
 @testable import Mergefox
 
 final class MergefoxTests: XCTestCase {
+    func testMergeAvailabilityUsesGitLabStatusAndPermission() throws {
+        let json = #"{"id":1,"iid":1,"project_id":2,"title":"Release","state":"opened","author":{"id":3,"name":"A","username":"a"},"labels":[],"source_branch":"stage","target_branch":"prod","web_url":"https://gitlab.com/a/b/-/merge_requests/1","sha":"abc","detailed_merge_status":"mergeable","user":{"can_merge":true}}"#
+        var mr = try JSONDecoder.gitlab.decode(MergeRequest.self, from: Data(json.utf8))
+        XCTAssertEqual(mr.user?.canMerge, true)
+        XCTAssertTrue(mr.readyToMerge)
+        mr.user?.canMerge = false
+        XCTAssertFalse(mr.readyToMerge)
+        mr.user = nil
+        XCTAssertTrue(mr.readyToMerge)
+        mr.detailedMergeStatus = "not_approved"
+        XCTAssertFalse(mr.readyToMerge)
+        mr.detailedMergeStatus = "mergeable"
+        mr.state = "merged"
+        XCTAssertFalse(mr.readyToMerge)
+        mr.state = "opened"
+        mr.draft = true
+        XCTAssertFalse(mr.readyToMerge)
+        mr.draft = false
+        mr.sha = nil
+        XCTAssertFalse(mr.readyToMerge)
+    }
+
     @MainActor func testBackNavigationClearsDetailWithoutChangingAccount() {
         let model = AppModel()
         model.loadDemo()

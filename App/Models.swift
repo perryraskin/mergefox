@@ -49,6 +49,12 @@ struct MergeRequest: Codable, Identifiable {
     var sha: String?
     var webUrl: String
     var draft: Bool?
+    struct UserPermissions: Codable { var canMerge: Bool? }
+    var user: UserPermissions?
+    var readyToMerge: Bool {
+        state == "opened" && draft != true && detailedMergeStatus == "mergeable"
+            && user?.canMerge != false && sha?.isEmpty == false
+    }
     var detailedMergeStatus: String?
     var headPipeline: Pipeline?
     var changesCount: String?
