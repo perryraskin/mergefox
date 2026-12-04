@@ -1,3 +1,4 @@
+include: [SimulatorHotReload/config.yml]
 name: Mergefox
 options:
   deploymentTarget:
@@ -60,7 +61,7 @@ targets:
       - path: ShareExtension
       - path: Shared
       - path: App
-        excludes: [MergefoxApp.swift, Info.plist, Mergefox.entitlements, Assets.xcassets]
+        excludes: [HomeView.swift, MergefoxApp.swift, Info.plist, Mergefox.entitlements, Assets.xcassets]
     entitlements:
       path: ShareExtension/MergefoxShare.entitlements
       properties:

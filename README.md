@@ -30,6 +30,12 @@ coot deploy
 
 The pinned Swift Package Manager dependency resolves automatically. Distributed builds include the preconfigured public OAuth client ID. The source repository excludes that ID; `Config/OAuth.local.xcconfig` is ignored and included optionally through `Config/OAuth.xcconfig`. Without it, use a personal access token or an application ID in advanced account settings. Never commit access tokens, refresh tokens, or a client secret.
 
+## Simulator hot reload
+
+Install the shared SimulatorHotReload runtime on the Mac using the team installer. Build and run the Mergefox scheme in Debug on an iOS Simulator with the same Xcode used to build the runtime. Save a SwiftUI body edit, such as the home-screen subtitle in `App/HomeView.swift`, and the running app refreshes after InjectionLite loads it. Use the sign-in screen or the read-only demo to try edits without a GitLab account. Rebuild after changing assets, stored properties, signatures, or files shared with the share extension.
+
+Debug Simulator builds record their source and build-log paths in the app bundle. The loader watches that checkout and reads its build logs, including when you use custom DerivedData. The shared runtime stays in the developer's Library. Device builds, Release builds, and the share extension use the standard build settings and do not load the runtime.
+
 ## OAuth and upgrade compatibility
 
 Register a non-confidential/public GitLab OAuth application named **Mergefox for GitLab**, with the `api` scope. The existing callback remains `mergepocket://oauth/callback` to preserve the registered OAuth integration. No client secret is used.

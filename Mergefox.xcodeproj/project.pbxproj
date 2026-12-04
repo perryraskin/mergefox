@@ -27,6 +27,7 @@
 		5CBED9F585437E0D14147496 /* ReleaseDashboardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EA4D0861DDF9B7FA6A90500 /* ReleaseDashboardModel.swift */; };
 		600E390C8488C8ED6EE93505 /* ReleaseDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9DDD6B2B12B55B81D2469E3 /* ReleaseDashboardView.swift */; };
 		649086599E9FBF168C470246 /* RecentlyMergedFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = E584D643FDEEFD57741CD1CD /* RecentlyMergedFeed.swift */; };
+		6665FA153F987870FC00183E /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3535EDC10C304C60D04C371F /* HomeView.swift */; };
 		716C40B12BE377C87EA92821 /* HomePageControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1573D8713A5673805D94089C /* HomePageControls.swift */; };
 		72167A8C5FBE24766363A8A9 /* EdgeDiffView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5923AF5ED71B8CB2D941CF6 /* EdgeDiffView.swift */; };
 		76D5700202BFFE0AD62C1F88 /* OAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6479169BB92D2E4A197A7C08 /* OAuth.swift */; };
@@ -47,6 +48,7 @@
 		A89EB1732CFF28BB71C2F87C /* RichMarkdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 888CBE974D3E9637585AEA0F /* RichMarkdown.swift */; };
 		AEB2BFADA8721D665F99FA98 /* PajamasTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6752F81161DE08DA4674CA45 /* PajamasTheme.swift */; };
 		B139BAC03DD4CAF671BF4437 /* RichMarkdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 888CBE974D3E9637585AEA0F /* RichMarkdown.swift */; };
+		C106DD471195E66B8A18A384 /* AppWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A03372857760B05F70734819 /* AppWindow.swift */; };
 		C50A70D5386727D7C5A2D6DF /* ReleaseDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9DDD6B2B12B55B81D2469E3 /* ReleaseDashboardView.swift */; };
 		C691E27FFB016D903706773F /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3FF5ABAFC6CEC4E53E5CBFA /* Models.swift */; };
 		C97B0002FCBD04388101790E /* BackSwipePriority.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72BB4292E89859AFA7BB3E81 /* BackSwipePriority.swift */; };
@@ -106,6 +108,7 @@
 		21CCAE38D6D811DAE7BA8934 /* ReleaseMetricsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseMetricsTests.swift; sourceTree = "<group>"; };
 		24EF0CC06241CED77ABA204E /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		33CC9BA14E26F3C5FBC06F09 /* mermaid.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = mermaid.js; sourceTree = "<group>"; };
+		3535EDC10C304C60D04C371F /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		4CF3EFA3391505E44A5398E6 /* MergefoxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MergefoxTests.swift; sourceTree = "<group>"; };
 		5BA92C577C297B7A675EEFB2 /* GitLabAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitLabAPI.swift; sourceTree = "<group>"; };
 		6479169BB92D2E4A197A7C08 /* OAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OAuth.swift; sourceTree = "<group>"; };
@@ -119,6 +122,7 @@
 		7EB0D0446C46B7C192854149 /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
 		8798FA09C5AE00DF7B1037B5 /* InboxFiltersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxFiltersView.swift; sourceTree = "<group>"; };
 		888CBE974D3E9637585AEA0F /* RichMarkdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RichMarkdown.swift; sourceTree = "<group>"; };
+		A03372857760B05F70734819 /* AppWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppWindow.swift; sourceTree = "<group>"; };
 		A0FB8FF55C30CF44C81448D5 /* MergefoxShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MergefoxShare.entitlements; sourceTree = "<group>"; };
 		A5923AF5ED71B8CB2D941CF6 /* EdgeDiffView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EdgeDiffView.swift; sourceTree = "<group>"; };
 		A67D968A37239E43B6F80BC3 /* SharedMRLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedMRLink.swift; sourceTree = "<group>"; };
@@ -168,6 +172,7 @@
 				FD1AA72C23ED9F830440932D /* Config */,
 				1003F533FE72B4E6B22E0AEB /* Shared */,
 				2E8D14EB86D66D05A34DA8A1 /* ShareExtension */,
+				5FE7B7FA791A0EAA670E91D0 /* SimulatorHotReload */,
 				4B03645B268E68E94973D95B /* Tests */,
 				5A70D9A32C46C383858810C5 /* Products */,
 			);
@@ -212,6 +217,14 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		5FE7B7FA791A0EAA670E91D0 /* SimulatorHotReload */ = {
+			isa = PBXGroup;
+			children = (
+				A03372857760B05F70734819 /* AppWindow.swift */,
+			);
+			path = SimulatorHotReload;
+			sourceTree = "<group>";
+		};
 		B5750BBB19E82FECEFC9E959 /* App */ = {
 			isa = PBXGroup;
 			children = (
@@ -222,6 +235,7 @@
 				A5923AF5ED71B8CB2D941CF6 /* EdgeDiffView.swift */,
 				5BA92C577C297B7A675EEFB2 /* GitLabAPI.swift */,
 				1573D8713A5673805D94089C /* HomePageControls.swift */,
+				3535EDC10C304C60D04C371F /* HomeView.swift */,
 				8798FA09C5AE00DF7B1037B5 /* InboxFiltersView.swift */,
 				C2776952933740063A59CE4C /* Info.plist */,
 				24EF0CC06241CED77ABA204E /* Keychain.swift */,
@@ -280,6 +294,7 @@
 				8C9948C966E4D8C8B0F97D34 /* Resources */,
 				CC436078F8E763F2749A2B2C /* Frameworks */,
 				1A3C2E9335229AC9647CD8C8 /* Embed Foundation Extensions */,
+				203275D7F90616120B3110A4 /* Locate Simulator hot reload build logs */,
 			);
 			buildRules = (
 			);
@@ -387,17 +402,41 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		203275D7F90616120B3110A4 /* Locate Simulator hot reload build logs */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Locate Simulator hot reload build logs";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"$CONFIGURATION-$PLATFORM_NAME\" = Debug-iphonesimulator ]; then\n  printf '%s\\n' \"$SRCROOT\" \"${OBJROOT%/Build/Intermediates.noindex}/Logs/Build\" > \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/SimulatorHotReload.paths\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		0C504274300F47D5ECF4BA9B /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				F37FCA2071F10B4A7FD6929B /* AppModel.swift in Sources */,
+				C106DD471195E66B8A18A384 /* AppWindow.swift in Sources */,
 				C97B0002FCBD04388101790E /* BackSwipePriority.swift in Sources */,
 				30C09EE3190A716E3887C363 /* Components.swift in Sources */,
 				7921122C02E3BB4C2A0137EA /* EdgeDiffView.swift in Sources */,
 				41BCE84619B649A2592256F4 /* GitLabAPI.swift in Sources */,
 				3724807542F6D40B51D9B031 /* HomePageControls.swift in Sources */,
+				6665FA153F987870FC00183E /* HomeView.swift in Sources */,
 				EF208CFAD13F222CF39C6594 /* InboxFiltersView.swift in Sources */,
 				1F66FF463B8F98396CD7A79E /* Keychain.swift in Sources */,
 				8F89324A52D76ED5C95FEFFC /* MRInboxFilters.swift in Sources */,
@@ -474,13 +513,16 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/Mergefox.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				"EMIT_FRONTEND_COMMAND_LINES[sdk=iphonesimulator*]" = YES;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				"OTHER_LDFLAGS[sdk=iphonesimulator*]" = "$(inherited) -Xlinker -interposable";
 				PRODUCT_BUNDLE_IDENTIFIER = com.perryraskin.mergepocket;
 				SDKROOT = iphoneos;
+				"SWIFT_ENABLE_OPAQUE_TYPE_ERASURE[sdk=iphonesimulator*]" = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;

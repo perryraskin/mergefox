@@ -4,7 +4,7 @@ import SwiftUI
     @StateObject private var model = AppModel()
     @Environment(\.scenePhase) private var scenePhase
     var body: some Scene {
-        WindowGroup {
+        AppWindow {
             RootView().environmentObject(model).tint(PajamasTheme.accent).foregroundStyle(PajamasTheme.text)
                 .onOpenURL { url in Task { await model.handle(url) } }
                 .onChange(of: scenePhase) { _, phase in
